@@ -9,7 +9,6 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - ./src/main/resources/start.sql:/docker-entrypoint-initdb.d/01-init.sql
       - postgres-data:/var/lib/postgresql/data
 
 volumes:
