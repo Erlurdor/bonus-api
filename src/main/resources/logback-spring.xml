@@ -4,8 +4,10 @@
     <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"/>
 
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
-        <encoder>
-            <pattern>${LOG_PATTERN}</pattern>
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="github.erlurdor.system.MaskingPatternLayout">
+                <pattern>${LOG_PATTERN}</pattern>
+            </layout>
         </encoder>
     </appender>
 
@@ -17,8 +19,10 @@
             <maxHistory>30</maxHistory>
             <totalSizeCap>500MB</totalSizeCap>
         </rollingPolicy>
-        <encoder>
-            <pattern>${LOG_PATTERN}</pattern>
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="github.erlurdor.system.MaskingPatternLayout">
+                <pattern>${LOG_PATTERN}</pattern>
+            </layout>
         </encoder>
     </appender>
 

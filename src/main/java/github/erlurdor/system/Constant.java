@@ -10,6 +10,8 @@ import lombok.NoArgsConstructor;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Constant {
+    public static final String BEARER_PREFIX = "Bearer ";
+
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static final class Url {
         public static final String API = "/api";
@@ -17,6 +19,7 @@ public final class Constant {
         @NoArgsConstructor(access = AccessLevel.PRIVATE)
         public static final class Bonus {
             public static final String BONUS = API + "/bonus";
+            public static final String AUTH = API + "/auth";
         }
     }
 }

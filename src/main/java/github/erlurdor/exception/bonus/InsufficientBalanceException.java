@@ -1,5 +1,7 @@
 package github.erlurdor.exception.bonus;
 
+import github.erlurdor.system.MaskingUtil;
+
 /**
  * @author Golovin Raphael, E-Mail: golovin.r@soft-logic.ru
  * <p>
@@ -9,8 +11,7 @@ package github.erlurdor.exception.bonus;
  */
 public class InsufficientBalanceException extends RuntimeException {
     public InsufficientBalanceException(String cardNumber, long currentBalance, long requestedAmount) {
-        super("Insufficient balance for card " + cardNumber
-                + ". Current balance: " + currentBalance
-                + ", requested amount: " + requestedAmount);
+        super("Insufficient balance for card %s. Current balance: %s, requested amount: %s"
+                .formatted(MaskingUtil.maskCardNumber(cardNumber), currentBalance, requestedAmount));
     }
 }

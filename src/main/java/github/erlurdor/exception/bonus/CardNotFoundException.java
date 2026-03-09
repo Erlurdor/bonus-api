@@ -1,5 +1,7 @@
 package github.erlurdor.exception.bonus;
 
+import github.erlurdor.system.MaskingUtil;
+
 /**
  * @author Golovin Raphael, E-Mail: golovin.r@soft-logic.ru
  * <p>
@@ -9,6 +11,6 @@ package github.erlurdor.exception.bonus;
  */
 public class CardNotFoundException extends RuntimeException {
     public CardNotFoundException(String cardNumber) {
-        super("Card not found: " + cardNumber);
+        super("Card not found: " + MaskingUtil.maskCardNumber(cardNumber));
     }
 }

@@ -7,6 +7,7 @@ import github.erlurdor.dto.bonus.response.OperationHistoryPageResponse;
 import github.erlurdor.entity.bonus.*;
 import github.erlurdor.exception.bonus.*;
 import github.erlurdor.mapper.bonus.BonusMapper;
+import github.erlurdor.system.MaskingUtil;
 import github.erlurdor.repository.bonus.CardRepository;
 import github.erlurdor.repository.bonus.OperationRepository;
 import github.erlurdor.repository.bonus.OperationStateRepository;
@@ -57,7 +58,7 @@ public class BonusService {
     @Retryable(retryFor = ObjectOptimisticLockingFailureException.class, backoff = @Backoff(delay = 100))
     public BonusOperationResponse changeBonus(String cardNumber, long amount, String externalId, OperationTypeEnum operationType) {
         log.info("Start changing bonus: [card_number='{}', amount='{}', external_id='{}', operation_type='{}']",
-                cardNumber, amount, externalId, operationType);
+                MaskingUtil.maskCardNumber(cardNumber), amount, externalId, operationType);
 
         BonusOperationResponse isOperationExist = checkAlreadyExistOperation(externalId);
         if (isOperationExist != null) {
@@ -72,7 +73,7 @@ public class BonusService {
         Operation operation = saveOperation(card, externalId, amount, operationType);
 
         log.info("End changing bonus: [card_number='{}', amount='{}', external_id='{}', operation_type='{}']",
-                cardNumber, externalId, amount, operationType);
+                MaskingUtil.maskCardNumber(cardNumber), externalId, amount, operationType);
         return bonusMapper.toOperationResponse(operation, card);
     }
 
@@ -111,7 +112,7 @@ public class BonusService {
 
         // На самом деле тут можно попробовать передавать external id, как и при зачислении бонусов
         // Но будем считать, что операция будет инициирована только в ручную из админки, и там не будет внешнего id
-        String reversalExternalId = "REV-" + originalOperation.id();
+        String reversalExternalId = "REV-" + originalOperation.externalId();
         Operation reversalOperation = saveOperation(card, reversalExternalId, originalOperation.amount(), OperationTypeEnum.REVERSAL, originalOperation);
 
         log.info("End reversing operation: [operation_id='{}']", operationId);
@@ -186,11 +187,11 @@ public class BonusService {
 
         card.balance(newBalance);
         cardRepository.save(card);
-        log.info("New balance for card: [card_number='{}', new_balance='{}']", card.number(), newBalance);
+        log.info("New balance for card: [card_number='{}', new_balance='{}']", MaskingUtil.maskCardNumber(card.number()), newBalance);
     }
 
     private Card findCard(String cardNumber) {
-        log.info("Start find card by number: [card_number='{}']", cardNumber);
+        log.info("Start find card by number: [card_number='{}']", MaskingUtil.maskCardNumber(cardNumber));
         return cardRepository.findByNumber(cardNumber)
                 .orElseThrow(() -> new CardNotFoundException(cardNumber));
     }
@@ -202,7 +203,7 @@ public class BonusService {
     private Operation saveOperation(Card card, String externalId, long amount, OperationTypeEnum operationType, Operation originalOperation) {
         log.info(
                 "Start save operation: [card_number='{}', amount='{}', operation_type='{}', original_operation_id='{}']",
-                card.number(),
+                MaskingUtil.maskCardNumber(card.number()),
                 amount,
                 operationType.name(),
                 originalOperation != null ? originalOperation.id() : null

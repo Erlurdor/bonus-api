@@ -35,3 +35,12 @@ springdoc:
     path: /swagger-ui.html
   api-docs:
     path: /v3/api-docs
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:defaultDevSecretKeyThatIsAtLeast256BitsLongForHS256!!}
+      expiration-ms: ${JWT_EXPIRATION_MS:3600000}
+      api-keys:
+        ${API_KEY_READ}: READ
+        ${API_KEY_WRITE}: WRITE
