@@ -1,5 +1,6 @@
 package github.erlurdor.service.bonus;
 
+import github.erlurdor.dto.bonus.dto.CardBalanceDto;
 import github.erlurdor.dto.bonus.request.BonusOperationRequest;
 import github.erlurdor.dto.bonus.response.BonusOperationResponse;
 import github.erlurdor.entity.bonus.*;
@@ -7,8 +8,6 @@ import github.erlurdor.exception.bonus.*;
 import github.erlurdor.mapper.bonus.BonusMapper;
 import github.erlurdor.repository.bonus.CardRepository;
 import github.erlurdor.repository.bonus.OperationRepository;
-import github.erlurdor.repository.bonus.OperationStateRepository;
-import github.erlurdor.repository.bonus.OperationTypeRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -39,10 +38,7 @@ class BonusServiceTest {
     OperationRepository operationRepository;
 
     @Mock
-    OperationTypeRepository operationTypeRepository;
-
-    @Mock
-    OperationStateRepository operationStateRepository;
+    ReferenceDataService referenceDataService;
 
     @Spy
     BonusMapper bonusMapper = new BonusMapper();
@@ -75,11 +71,11 @@ class BonusServiceTest {
     }
 
     private void mockReferenceData() {
-        lenient().when(operationTypeRepository.getReferenceById(OperationTypeEnum.ACCRUAL.id())).thenReturn(accrualType);
-        lenient().when(operationTypeRepository.getReferenceById(OperationTypeEnum.DEBIT.id())).thenReturn(debitType);
-        lenient().when(operationTypeRepository.getReferenceById(OperationTypeEnum.REVERSAL.id())).thenReturn(reversalType);
-        lenient().when(operationStateRepository.getReferenceById(OperationStateEnum.ACTIVE.id())).thenReturn(activeState);
-        lenient().when(operationStateRepository.getReferenceById(OperationStateEnum.REVERSED.id())).thenReturn(reversedState);
+        lenient().when(referenceDataService.getOperationType(OperationTypeEnum.ACCRUAL)).thenReturn(accrualType);
+        lenient().when(referenceDataService.getOperationType(OperationTypeEnum.DEBIT)).thenReturn(debitType);
+        lenient().when(referenceDataService.getOperationType(OperationTypeEnum.REVERSAL)).thenReturn(reversalType);
+        lenient().when(referenceDataService.getOperationState(OperationStateEnum.ACTIVE)).thenReturn(activeState);
+        lenient().when(referenceDataService.getOperationState(OperationStateEnum.REVERSED)).thenReturn(reversedState);
     }
 
     @Nested
@@ -284,7 +280,10 @@ class BonusServiceTest {
         @Test
         @DisplayName("Получение баланса по номеру карты")
         void shouldReturnBalance() {
-            when(cardRepository.findByNumber(CARD_NUMBER)).thenReturn(Optional.of(testCard));
+            CardBalanceDto projection = mock(CardBalanceDto.class);
+            when(projection.getNumber()).thenReturn(CARD_NUMBER);
+            when(projection.getBalance()).thenReturn(1000L);
+            when(cardRepository.findBalanceByNumber(CARD_NUMBER)).thenReturn(Optional.of(projection));
 
             var response = bonusService.getBalance(CARD_NUMBER);
 
@@ -295,7 +294,7 @@ class BonusServiceTest {
         @Test
         @DisplayName("Запрос баланса несуществующей карты выбрасывает исключение")
         void shouldThrowWhenCardNotFound() {
-            when(cardRepository.findByNumber("UNKNOWN")).thenReturn(Optional.empty());
+            when(cardRepository.findBalanceByNumber("UNKNOWN")).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> bonusService.getBalance("UNKNOWN"))
                     .isInstanceOf(CardNotFoundException.class);

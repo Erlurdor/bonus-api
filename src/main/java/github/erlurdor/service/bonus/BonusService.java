@@ -1,5 +1,6 @@
 package github.erlurdor.service.bonus;
 
+import github.erlurdor.dto.bonus.dto.CardBalanceDto;
 import github.erlurdor.dto.bonus.request.BonusOperationRequest;
 import github.erlurdor.dto.bonus.response.BalanceResponse;
 import github.erlurdor.dto.bonus.response.BonusOperationResponse;
@@ -10,8 +11,6 @@ import github.erlurdor.mapper.bonus.BonusMapper;
 import github.erlurdor.system.MaskingUtil;
 import github.erlurdor.repository.bonus.CardRepository;
 import github.erlurdor.repository.bonus.OperationRepository;
-import github.erlurdor.repository.bonus.OperationStateRepository;
-import github.erlurdor.repository.bonus.OperationTypeRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -38,8 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class BonusService {
     CardRepository cardRepository;
     OperationRepository operationRepository;
-    OperationTypeRepository operationTypeRepository;
-    OperationStateRepository operationStateRepository;
+    ReferenceDataService referenceDataService;
     BonusMapper bonusMapper;
 
     @Transactional
@@ -145,8 +143,9 @@ public class BonusService {
      */
     @Transactional(readOnly = true)
     public BalanceResponse getBalance(String cardNumber) {
-        Card card = findCard(cardNumber);
-        return new BalanceResponse(card.number(), card.balance());
+        CardBalanceDto cardBalanceDto = cardRepository.findBalanceByNumber(cardNumber)
+                .orElseThrow(() -> new CardNotFoundException(cardNumber));
+        return new BalanceResponse(cardBalanceDto.getNumber(), cardBalanceDto.getBalance());
     }
 
     /**
@@ -222,10 +221,10 @@ public class BonusService {
     }
 
     private OperationType getOperationType(OperationTypeEnum operationType) {
-        return operationTypeRepository.getReferenceById(operationType.id());
+        return referenceDataService.getOperationType(operationType);
     }
 
     private OperationState getOperationState(OperationStateEnum operationState) {
-        return operationStateRepository.getReferenceById(operationState.id());
+        return referenceDataService.getOperationState(operationState);
     }
 }

@@ -6,6 +6,16 @@ spring:
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      pool-name: BonusApiPool
+      maximum-pool-size: 10          # (2 * CPU cores) + disk_count — рекомендация HikariCP для PostgreSQL
+      minimum-idle: 5                # держать 5 соединений "тёплыми" при низкой нагрузке
+      connection-timeout: 3000       # 3s — макс ожидание соединения из пула; дефолт 30s слишком долго для API
+      idle-timeout: 600000           # 10 min — закрывать простаивающие соединения
+      max-lifetime: 1800000          # 30 min — меньше таймаута фаервола/RDS, предотвращает "broken pipe"
+      keepalive-time: 60000          # 1 min — SELECT 1 на idle-соединениях, предотвращает NAT-разрыв
+      auto-commit: false             # Spring @Transactional управляет коммитами явно
+      connection-init-sql: "SET search_path TO bonus, public"
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
   jpa:
